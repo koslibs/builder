@@ -6,6 +6,8 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { assertStorybookDocgen } from './assert-storybook-docgen.mjs';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const cli = resolve(root, manifest.bin['koslibs-builder']);
@@ -145,6 +147,7 @@ await mkdir(resolve(lib, 'public'), { recursive: true });
 await writeFile(resolve(lib, 'public/probe.txt'), 'storybook-public-file');
 await run('storybook:build', lib);
 assert.ok((await readdir(resolve(lib, 'storybook-static'))).includes('index.html'));
+await assertStorybookDocgen(resolve(lib, 'storybook-static'));
 const storybookAssets = (await readdir(resolve(lib, 'storybook-static/assets'))).filter((file) =>
     file.endsWith('.js')
 );

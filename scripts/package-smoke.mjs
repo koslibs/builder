@@ -4,6 +4,8 @@ import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promis
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { assertStorybookDocgen } from './assert-storybook-docgen.mjs';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const builderDependencies = JSON.parse(
     await readFile(resolve(root, 'package.json'), 'utf8')
@@ -80,6 +82,7 @@ const library = resolve(directory, 'library');
 await cp(resolve(root, 'examples/lib'), library, copyOptions);
 run(cli, ['lib:build', '--root', library], directory);
 run(cli, ['storybook:build', '--root', library], directory);
+await assertStorybookDocgen(resolve(library, 'storybook-static'));
 assert.match(await readFile(resolve(library, 'dist/index.d.ts'), 'utf8'), /Button/);
 assert.match(await readFile(resolve(library, 'dist/button.js'), 'utf8'), /react\/jsx-runtime/);
 console.info(`Packed consumer check passed: ${directory}`);

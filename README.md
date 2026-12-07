@@ -12,11 +12,11 @@ Node.js >= 24.13.0. Builder устанавливается в devDependencies:
 npm install --save-dev @koslibs/builder @koslibs/configs @types/react @types/react-dom @types/node
 ```
 
-`@koslibs/configs` — обязательная peer-зависимость builder с диапазоном `^3.0.0`.
+`@koslibs/configs` — обязательная peer-зависимость builder с диапазоном `^3.1.0`.
 Builder использует версию configs, установленную в проекте.
 
-Builder использует TypeScript 6.0.3. TypeScript 7 пока не используется: генератор
-типов свойств Storybook зависит от API компилятора TypeScript 6.
+Builder использует TypeScript 6.0.3. Storybook 11 извлекает props и JSDoc
+через серверный docgen, которому доступен API этого компилятора.
 
 В корне проекта создаётся `koslibs-builder.ts`:
 
@@ -204,6 +204,18 @@ Builder управляет Vite-framework, addon-docs, Controls, автодок�
 сверить отдельно. Для локальных decorators и parameters используется `.storybook/preview.ts`.
 Файлы `public` подключаются как статические ресурсы. Выход — `storybook-static`.
 
+В builder 4 используется Storybook 11 и его серверный docgen на основе
+React Component Meta. Props и JSDoc извлекаются через TypeScript 6; старый
+Vite-плагин `react-docgen-typescript` больше не подключается. Дополнительные
+npm overrides для исправления его зависимостей не нужны.
+
+Публичные типы и Docs blocks из builder соответствуют Storybook 11. Перед
+обновлением проверьте свои stories, addons и обращения к story context по
+[руководству миграции Storybook 11](https://storybook.js.org/docs/releases/migration-guide).
+В частности, `argTypes` больше нельзя читать из story context; используйте `args`
+для значений props. Автоматически собранные таблицы props и Controls нужно
+проверить на компонентах своего проекта.
+
 Блоки для собственных страниц Docs доступны через builder:
 
 ```tsx
@@ -307,7 +319,7 @@ git push
 В PR общий workflow запускает проверку `Changeset required`. После merge в `main`
 workflow проверяет npm-пакет и через `koslibs-release` обновляет версию и `CHANGELOG.md`,
 публикует пакет и отправляет релизный commit и Git tag. Повторный запуск доступен
-через `workflow_dispatch`. Общие workflows закреплены на теге configs `v3.0.0`.
+через `workflow_dispatch`. Общие workflows закреплены на теге configs `v3.1.0`.
 
 В настройках GitHub сделайте `Changeset required` обязательным для merge.
 Для публикации используется существующий `NPM_TOKEN` либо npm Trusted Publishing,
