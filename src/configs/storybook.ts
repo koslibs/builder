@@ -32,7 +32,7 @@ export async function createStorybookConfig(root = process.cwd()): Promise<Story
         addons: [packageDirectory('@storybook/addon-docs')],
         ...(preview ? { previewAnnotations: [preview] } : {}),
         ...(existsSync(resolve(root, 'public')) ? { staticDirs: [resolve(root, 'public')] } : {}),
-        typescript: { check: false, reactDocgen: 'react-docgen-typescript' },
+        typescript: { check: false },
         async viteFinal(base) {
             return mergeConfig(base, createStorybookViteConfig(config, root));
         },
